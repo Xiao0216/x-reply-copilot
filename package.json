@@ -4,7 +4,7 @@
   "type": "module",
   "license": "MIT",
   "author": "HushAI (@Jinshen0716)",
-  "description": "Zero-dependency Chrome Side Panel + local CLI/API X reply copilot with Recursive Self-Improvement (RSI), warm CLI pooling, full X Article support, and Chinese anti-AI humanizer.",
+  "description": "X 回帖搭子 — Zero-dependency Chrome Side Panel + local CLI/API X reply copilot with Recursive Self-Improvement (RSI) & Chinese anti-AI humanizer.",
   "repository": {
     "type": "git",
     "url": "https://github.com/Xiao0216/x-reply-copilot.git"

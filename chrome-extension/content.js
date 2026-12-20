@@ -626,7 +626,7 @@
     };
   }
 
-  // ---------- Inject `✨ 助回` Button into Action Bars ----------
+  // ---------- Inject `✨ 回帖` Button into Action Bars ----------
 
   function findActionBar(container) {
     if (!container) return null;
@@ -664,9 +664,9 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = BTN_CLASS;
-    btn.textContent = '✨ 助回';
-    btn.title = '用 HushAI 生成 4 条高互动回复（不会自动发送）';
-    btn.setAttribute('aria-label', '使用 HushAI 助回生成回复建议');
+    btn.textContent = '✨ 回帖';
+    btn.title = '用 X 回帖搭子生成 4 条活人回复（不会自动发送）';
+    btn.setAttribute('aria-label', '使用 X 回帖搭子生成回复建议');
 
     btn.addEventListener('click', (event) => {
       event.preventDefault();

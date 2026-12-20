@@ -1196,7 +1196,7 @@ async function generateReplies() {
   state.tweet.tweetText = tweetText;
 
   if (!tweetText) {
-    showError('原推内容为空', '请先在 X 帖子下点击「✨ 助回」，或点击「抓取当前页帖子」/ 手动粘贴文字。');
+    showError('原推内容为空', '请先在 X 帖子下点击「✨ 回帖」，或点击「抓取当前页帖子」/ 手动粘贴文字。');
     dom.tweetTextInput.focus();
     return;
   }
@@ -1421,7 +1421,7 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 async function init() {
   const statusPromise = fetchStatus();
 
-  // Check if user just clicked "✨ 助回" before side panel opened
+  // Check if user just clicked "✨ 回帖" before side panel opened
   let loadedFromStorage = false;
   try {
     const store = getSessionStorage();

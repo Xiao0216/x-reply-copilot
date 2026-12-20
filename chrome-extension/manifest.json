@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "HushAI · X 助回",
-  "short_name": "HushAI 助回",
+  "name": "HushAI · X 回帖搭子",
+  "short_name": "X 回帖搭子",
   "version": "1.0.0",
   "description": "连接本地 HushAI Workbench，为 X (Twitter) 帖子快速生成 4 条像活人一样的高互动回复建议（纯人工审核与发送）",
   "permissions": [
@@ -16,7 +16,7 @@
     "http://localhost:4310/*"
   ],
   "action": {
-    "default_title": "打开 HushAI · X 助回",
+    "default_title": "X 回帖搭子",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

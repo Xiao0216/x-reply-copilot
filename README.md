@@ -1,4 +1,4 @@
-# X Reply Copilot（X 助回）— 零依赖本地侧边栏 + RSI 自我进化评论搭档
+# X Reply Copilot（X 回帖搭子）— 零依赖本地侧边栏 + RSI 自我进化评论搭档
 
 > **English TL;DR**: A zero-dependency Chrome/Arc/Edge MV3 Side Panel extension + local Node.js (`>=20`) server that turns any X (Twitter) post, thread, or X Article into **4 natural, de-AI'd Chinese/English replies** in **~7 seconds** using local CLIs (`agy` Gemini Helium/Neon, Claude Code, Codex CLI) or any OpenAI-compatible API — complete with a **Recursive Self-Improvement (RSI)** closed loop (silent edit-diff telemetry, 0–100 human-feel scorer, ratchet-gated rulebook evolution, and 1-click snapshot rollback). **Strictly human-in-the-loop: NEVER auto-posts, auto-likes, or auto-follows.**
 
@@ -9,7 +9,7 @@
 > - ❌ **绝不**自动点击发送/回复按钮（`tweetButton` / `tweetButtonInline`）
 > - ❌ **绝不**自动点赞、自动关注、自动刷量
 > - ❌ **绝不**在后台静默爬虫抓包
-> - ✅ 仅在你主动点击 `✨ 助回` 时读取当前标签页可见文本，生成 4 条草稿供你审阅、修改，手动点击复制或填入回复框后，**由你本人最终决定是否点击 Reply**。
+> - ✅ 仅在你主动点击 `✨ 回帖` 时读取当前标签页可见文本，生成 4 条草稿供你审阅、修改，手动点击复制或填入回复框后，**由你本人最终决定是否点击 Reply**。
 
 ---
 
@@ -27,7 +27,7 @@
 
 ## 效果与架构实拍
 
-### 1. X 侧边栏实测（`✨ 助回` 一键出 4 条高互动活人回复）
+### 1. X 侧边栏实测（`✨ 回帖` 一键出 4 条高互动活人回复）
 ![Side Panel Live Showcase](docs/01_sidepanel_live.png)
 
 ### 2. `🧬` RSI 自我进化面板（真实 Cycle 1 实测：`v0 → v1`，`90.0 → 97.6`）
@@ -59,7 +59,7 @@ npm start
 1. 浏览器地址栏打开 `chrome://extensions/`
 2. 打开右上角 **开发者模式（Developer Mode）**
 3. 点击 **加载已解压的扩展程序（Load unpacked）**，选择本仓库下的 `chrome-extension/` 文件夹
-4. 打开 `https://x.com`，每条推文底部操作栏都会出现 `✨ 助回` 按钮，点击即可打开右侧边栏！
+4. 打开 `https://x.com`，每条推文底部操作栏都会出现 `✨ 回帖` 按钮，点击即可打开右侧边栏！
 
 ### 第 3 步：选择你的 AI 引擎（本机免 Key 或自定义 API）
 
