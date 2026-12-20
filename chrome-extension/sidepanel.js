@@ -44,6 +44,9 @@ const state = {
   rsi: null,
   rsiBusy: false,
   rsiTimerId: null,
+  deaiRsi: null,
+  deaiBusy: false,
+  deaiTimerId: null,
   selectedEngine: 'auto',
   tweet: {
     tweetText: '',
@@ -88,6 +91,13 @@ const dom = {
   rsiRollbackBtn: document.getElementById('rsiRollbackBtn'),
   rsiRunsWrap: document.getElementById('rsiRunsWrap'),
   rsiRunsList: document.getElementById('rsiRunsList'),
+  deaiScorePill: document.getElementById('deaiScorePill'),
+  deaiTicsWrap: document.getElementById('deaiTicsWrap'),
+  deaiTicsChips: document.getElementById('deaiTicsChips'),
+  runDeaiRsiBtn: document.getElementById('runDeaiRsiBtn'),
+  deaiRollbackBtn: document.getElementById('deaiRollbackBtn'),
+  deaiRoundsWrap: document.getElementById('deaiRoundsWrap'),
+  deaiRoundsList: document.getElementById('deaiRoundsList'),
   configToggleBtn: document.getElementById('configToggleBtn'),
   configDrawer: document.getElementById('configDrawer'),
   apiKeyStatusPill: document.getElementById('apiKeyStatusPill'),
@@ -638,6 +648,217 @@ async function runRsiRollback() {
     dom.rsiEvolveBtn.disabled = false;
     dom.rsiRollbackBtn.textContent = '↩️ 回滚上一版';
     dom.rsiRollbackBtn.disabled = !(state.rsi && state.rsi.canRollback);
+  }
+}
+
+// ---------- Adversarial De-AI RSI Section ----------
+
+function applyDeaiRsiStatus(data) {
+  if (!data || typeof data !== 'object') return;
+  state.deaiRsi = data;
+
+  const hasScore = data.latestScore != null && Number.isFinite(Number(data.latestScore));
+  if (hasScore) {
+    const score = Number(data.latestScore);
+    dom.deaiScorePill.textContent = `对抗活人分 ${score.toFixed(1)}`;
+    dom.deaiScorePill.classList.add('has-key');
+    const detPart =
+      data.latestDetScore != null && Number.isFinite(Number(data.latestDetScore))
+        ? `确定性 ${Number(data.latestDetScore).toFixed(1)}`
+        : '';
+    const blindPart =
+      data.latestBlindScore != null && Number.isFinite(Number(data.latestBlindScore))
+        ? `盲评 ${Number(data.latestBlindScore).toFixed(1)}`
+        : '';
+    const details = [detPart, blindPart].filter(Boolean).join(' · ');
+    dom.deaiScorePill.title = details
+      ? `累计 ${data.totalRounds || 0} 轮（晋升 ${data.promotedRounds || 0} 轮）· ${details}`
+      : `累计 ${data.totalRounds || 0} 轮`;
+  } else {
+    dom.deaiScorePill.textContent = '待首跑';
+    dom.deaiScorePill.classList.remove('has-key');
+    dom.deaiScorePill.title = '尚未运行去AI红蓝对抗';
+  }
+
+  // Top repeated cross-post tics chips
+  const tics = Array.isArray(data.topRepeatedTics) ? data.topRepeatedTics.filter((t) => t && t.phrase) : [];
+  dom.deaiTicsChips.innerHTML = '';
+  if (tics.length > 0) {
+    for (const t of tics.slice(0, 6)) {
+      const chip = document.createElement('span');
+      chip.className = 'deai-tic-chip';
+      const cnt = t.tweetCount != null && Number.isFinite(Number(t.tweetCount)) ? `×${Number(t.tweetCount)}` : '';
+      chip.textContent = `${t.phrase}${cnt}`;
+      dom.deaiTicsChips.appendChild(chip);
+    }
+    dom.deaiTicsWrap.classList.remove('hidden');
+  } else {
+    dom.deaiTicsWrap.classList.add('hidden');
+  }
+
+  if (!state.deaiBusy) {
+    dom.deaiRollbackBtn.disabled = !data.canRollback;
+  }
+
+  // Latest 2 adversarial round entries
+  const rounds = Array.isArray(data.recentRounds) ? data.recentRounds.slice(0, 2) : [];
+  dom.deaiRoundsList.innerHTML = '';
+  if (rounds.length > 0) {
+    for (const r of rounds) {
+      const li = document.createElement('li');
+      li.className = 'rsi-run-item';
+
+      const head = document.createElement('div');
+      head.className = 'rsi-run-head';
+
+      const idSpan = document.createElement('strong');
+      idSpan.textContent = r.roundId ? String(r.roundId) : '对抗';
+
+      const st = String(r.status || '');
+      const statusSpan = document.createElement('span');
+      statusSpan.className = `rsi-run-status is-${st}`;
+      statusSpan.textContent = RSI_STATUS_LABELS[st] || st || '完成';
+
+      head.appendChild(idSpan);
+      head.appendChild(statusSpan);
+
+      const hasBoth =
+        r.baselineScore != null &&
+        r.candidateScore != null &&
+        Number.isFinite(Number(r.baselineScore)) &&
+        Number.isFinite(Number(r.candidateScore));
+      const hasDelta =
+        st !== 'rolled_back' && r.scoreDelta != null && Number.isFinite(Number(r.scoreDelta));
+
+      if (hasBoth || hasDelta) {
+        const deltaSpan = document.createElement('span');
+        deltaSpan.className = 'rsi-run-delta';
+        const deltaNum = hasDelta ? Number(r.scoreDelta) : Number(r.candidateScore) - Number(r.baselineScore);
+        const sign = deltaNum > 0 ? '+' : '';
+        if (hasBoth) {
+          deltaSpan.textContent = `${Number(r.baselineScore).toFixed(1)}→${Number(r.candidateScore).toFixed(1)} (${sign}${deltaNum.toFixed(1)})`;
+        } else {
+          deltaSpan.textContent = `${sign}${deltaNum.toFixed(1)}`;
+        }
+        head.appendChild(deltaSpan);
+      }
+
+      li.appendChild(head);
+
+      if (r.summary) {
+        const sumDiv = document.createElement('div');
+        sumDiv.className = 'rsi-run-summary';
+        sumDiv.textContent = String(r.summary);
+        li.appendChild(sumDiv);
+      }
+
+      dom.deaiRoundsList.appendChild(li);
+    }
+    dom.deaiRoundsWrap.classList.remove('hidden');
+  } else {
+    dom.deaiRoundsWrap.classList.add('hidden');
+  }
+}
+
+async function fetchDeaiRsiStatus() {
+  try {
+    const data = await apiGet('/api/reply-copilot/deai-rsi/status');
+    applyDeaiRsiStatus(data);
+    return data;
+  } catch (_err) {
+    // Gracefully ignore 404 or offline errors when talking to an older server.
+    return null;
+  }
+}
+
+async function runDeaiRsiRound() {
+  if (state.deaiBusy) return;
+  if (!state.online) {
+    showToast('本地引擎未连接，请先启动本地服务');
+    return;
+  }
+
+  state.deaiBusy = true;
+  dom.runDeaiRsiBtn.disabled = true;
+  dom.deaiRollbackBtn.disabled = true;
+
+  const startedAt = performance.now();
+  dom.runDeaiRsiBtn.textContent = '🥊 红蓝对抗中… 0.0s';
+  if (state.deaiTimerId) clearInterval(state.deaiTimerId);
+  state.deaiTimerId = setInterval(() => {
+    const sec = ((performance.now() - startedAt) / 1000).toFixed(1);
+    dom.runDeaiRsiBtn.textContent = `🥊 红蓝对抗中… ${sec}s`;
+  }, 150);
+
+  try {
+    const res = await apiPost('/api/reply-copilot/deai-rsi/run', { rounds: 1 });
+    if (res && res.status) {
+      applyDeaiRsiStatus(res.status);
+    }
+    await Promise.all([fetchRsiStatus(), fetchDeaiRsiStatus()]);
+
+    const result = (res && res.result) || {};
+    const latestRound =
+      res && res.status && Array.isArray(res.status.recentRounds) && res.status.recentRounds[0]
+        ? res.status.recentRounds[0]
+        : null;
+    const deltaPart =
+      latestRound && latestRound.scoreDelta != null && Number.isFinite(Number(latestRound.scoreDelta))
+        ? `（${Number(latestRound.scoreDelta) >= 0 ? '+' : ''}${Number(latestRound.scoreDelta).toFixed(1)} 分）`
+        : '';
+    const ticsArr =
+      latestRound && Array.isArray(latestRound.hiddenTics) && latestRound.hiddenTics.length > 0
+        ? latestRound.hiddenTics.slice(0, 3).join('、')
+        : '';
+    const ticsNote = ticsArr ? ` · 抓出：${ticsArr}` : '';
+
+    if (result.promotedCount > 0 || (latestRound && latestRound.status === 'promoted')) {
+      showToast(`去AI红蓝对抗已晋升${deltaPart}${ticsNote}`, 3800);
+    } else if (latestRound && latestRound.status === 'rejected') {
+      showToast(`门禁已拦截${deltaPart}，保持当前规则未改动${ticsNote}`, 3800);
+    } else {
+      showToast(result.summary || `去AI红蓝对抗完成${deltaPart}`, 3400);
+    }
+  } catch (err) {
+    showToast(`红蓝对抗失败：${err.message}`, 3400);
+  } finally {
+    if (state.deaiTimerId) {
+      clearInterval(state.deaiTimerId);
+      state.deaiTimerId = null;
+    }
+    state.deaiBusy = false;
+    dom.runDeaiRsiBtn.disabled = false;
+    dom.runDeaiRsiBtn.textContent = '🥊 跑一轮去AI红蓝对抗';
+    dom.deaiRollbackBtn.disabled = !(state.deaiRsi && state.deaiRsi.canRollback);
+  }
+}
+
+async function runDeaiRsiRollback() {
+  if (state.deaiBusy) return;
+  if (!state.online) {
+    showToast('本地引擎未连接');
+    return;
+  }
+
+  state.deaiBusy = true;
+  dom.runDeaiRsiBtn.disabled = true;
+  dom.deaiRollbackBtn.disabled = true;
+  dom.deaiRollbackBtn.textContent = '回滚中…';
+
+  try {
+    const res = await apiPost('/api/reply-copilot/deai-rsi/rollback', {});
+    if (res && res.status) {
+      applyDeaiRsiStatus(res.status);
+    }
+    await fetchRsiStatus();
+    showToast(`已回滚去AI对抗规则${res && res.restoredFrom ? `（${res.restoredFrom}）` : ''}`, 2800);
+  } catch (err) {
+    showToast(`回滚失败：${err.message}`, 3000);
+  } finally {
+    state.deaiBusy = false;
+    dom.runDeaiRsiBtn.disabled = false;
+    dom.deaiRollbackBtn.textContent = '↩️ 回滚';
+    dom.deaiRollbackBtn.disabled = !(state.deaiRsi && state.deaiRsi.canRollback);
   }
 }
 
@@ -1293,6 +1514,7 @@ dom.rsiToggleBtn.addEventListener('click', () => {
   setDrawerOpen(willOpen ? 'rsi' : null);
   if (willOpen) {
     fetchRsiStatus();
+    fetchDeaiRsiStatus();
   }
 });
 
@@ -1307,6 +1529,14 @@ dom.rsiEvolveBtn.addEventListener('click', () => {
 
 dom.rsiRollbackBtn.addEventListener('click', () => {
   runRsiRollback();
+});
+
+dom.runDeaiRsiBtn.addEventListener('click', () => {
+  runDeaiRsiRound();
+});
+
+dom.deaiRollbackBtn.addEventListener('click', () => {
+  runDeaiRsiRollback();
 });
 
 dom.engineSelect.addEventListener('change', () => {

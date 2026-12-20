@@ -113,6 +113,32 @@
           <div class="rsi-subhead">最近进化记录</div>
           <ul id="rsiRunsList" class="rsi-runs-list"></ul>
         </div>
+
+        <!-- Adversarial De-AI RSI Section -->
+        <div id="deaiRsiSection" class="deai-rsi-box">
+          <div class="config-header">
+            <span class="config-title">🥊 去AI红蓝对抗</span>
+            <span id="deaiScorePill" class="key-pill">待首跑</span>
+          </div>
+
+          <div id="deaiTicsWrap" class="deai-tics-wrap hidden">
+            <span class="deai-tics-label">高频口癖抓包</span>
+            <div id="deaiTicsChips" class="deai-tics-chips"></div>
+          </div>
+
+          <div class="rsi-actions">
+            <button type="button" id="runDeaiRsiBtn" class="btn btn-primary-sm rsi-evolve-btn">
+              🥊 跑一轮去AI红蓝对抗
+            </button>
+            <button type="button" id="deaiRollbackBtn" class="btn btn-subtle" disabled title="回滚去AI对抗上一版规则">
+              ↩️ 回滚
+            </button>
+          </div>
+
+          <div id="deaiRoundsWrap" class="rsi-section hidden">
+            <ul id="deaiRoundsList" class="rsi-runs-list"></ul>
+          </div>
+        </div>
       </section>
 
       <!-- Collapsible API Config Drawer -->

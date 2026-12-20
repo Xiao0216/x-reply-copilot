@@ -31,6 +31,11 @@
     "reply:rsi": "node lib/reply_rsi.mjs evolve",
     "reply:eval": "node lib/reply_rsi.mjs eval",
     "reply:rollback": "node lib/reply_rsi.mjs rollback",
+    "deai:status": "node lib/deai_rsi.mjs status",
+    "deai:rsi": "node lib/deai_rsi.mjs run --rounds 2",
+    "deai:rollback": "node lib/deai_rsi.mjs rollback",
+    "deai:schedule": "node lib/deai_rsi.mjs schedule",
+    "deai:unschedule": "node lib/deai_rsi.mjs unschedule",
     "install:macos": "node scripts/macos_service.mjs install",
     "uninstall:macos": "node scripts/macos_service.mjs uninstall"
   }

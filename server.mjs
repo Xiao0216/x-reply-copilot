@@ -18,6 +18,11 @@ import {
   rollbackRsiRulebook,
   runRsiEvolutionCycle,
 } from './lib/reply_rsi.mjs';
+import {
+  getDeaiRsiStatus,
+  rollbackDeaiRsi,
+  runDeaiRsiRounds,
+} from './lib/deai_rsi.mjs';
 
 const PORT = Number(process.env.PORT || 4310);
 
@@ -149,6 +154,31 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && pathname === '/api/reply-copilot/rsi/rollback') {
       const result = rollbackRsiRulebook();
+      sendJson(res, 200, result);
+      return;
+    }
+
+    if (req.method === 'GET' && pathname === '/api/reply-copilot/deai-rsi/status') {
+      sendJson(res, 200, getDeaiRsiStatus());
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/reply-copilot/deai-rsi/run') {
+      const body = await parseJsonBody(req);
+      const rounds = Math.max(1, Math.min(2, Number(body.rounds) || 1));
+      const result = await runDeaiRsiRounds({
+        rounds,
+        generatorEngine: body.generatorEngine || 'agy-helium',
+        criticEngine: body.criticEngine || 'agy-neon',
+        liveEval: body.liveEval !== false,
+        dryRun: Boolean(body.dryRun),
+      });
+      sendJson(res, 200, result);
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/api/reply-copilot/deai-rsi/rollback') {
+      const result = rollbackDeaiRsi();
       sendJson(res, 200, result);
       return;
     }
