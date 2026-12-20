@@ -1,0 +1,14 @@
+# Runtime local data, API keys & private reply history (NEVER commit)
+data/
+.env
+.env.*
+*.key
+*.pem
+
+# OS & logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Dependencies (project itself has zero npm dependencies)
+node_modules/

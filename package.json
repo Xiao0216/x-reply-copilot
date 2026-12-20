@@ -1,0 +1,37 @@
+{
+  "name": "x-reply-copilot",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "author": "HushAI (@Jinshen0716)",
+  "description": "Zero-dependency Chrome Side Panel + local CLI/API X reply copilot with Recursive Self-Improvement (RSI), warm CLI pooling, full X Article support, and Chinese anti-AI humanizer.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Xiao0216/x-reply-copilot.git"
+  },
+  "keywords": [
+    "twitter",
+    "x",
+    "chrome-extension",
+    "side-panel",
+    "ai-reply",
+    "humanizer",
+    "rsi",
+    "self-improvement",
+    "zero-dependency",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "reply:status": "node lib/reply_rsi.mjs status",
+    "reply:rsi": "node lib/reply_rsi.mjs evolve",
+    "reply:eval": "node lib/reply_rsi.mjs eval",
+    "reply:rollback": "node lib/reply_rsi.mjs rollback",
+    "install:macos": "node scripts/macos_service.mjs install",
+    "uninstall:macos": "node scripts/macos_service.mjs uninstall"
+  }
+}

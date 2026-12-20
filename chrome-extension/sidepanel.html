@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HushAI · X 助回</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sticky Header -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <img class="brand-icon" src="icons/icon32.png" alt="" width="20" height="20" />
+          <span class="brand-title">HushAI · X 助回</span>
+        </div>
+        <div class="topbar-badges">
+          <button type="button" id="healthPill" class="health-pill is-checking" title="正在检测本地工作台服务…">
+            <span class="health-dot"></span>
+            <span id="healthText">检测中…</span>
+          </button>
+          <span id="dailyCountBadge" class="count-badge" title="今日已记录的评论互动数">今日已评 0</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="engine-wrap" for="engineSelect">
+          <span class="engine-label">引擎</span>
+          <select id="engineSelect" class="engine-select" aria-label="选择生成引擎">
+            <option value="auto">自动优先（Helium / CLI）</option>
+            <option value="agy-helium">Gemini Helium（极速 · 本机 agy）</option>
+            <option value="agy-neon">Gemini Neon（均衡 · 本机 agy）</option>
+            <option value="agy-neon-high">Gemini Neon High（深度 · 本机 agy）</option>
+            <option value="claude-cli">Claude CLI</option>
+            <option value="codex-cli">Codex CLI</option>
+            <option value="custom-api">自定义 API</option>
+            <option value="builtin">内置极速</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          id="rsiToggleBtn"
+          class="icon-btn rsi-toggle-btn"
+          aria-expanded="false"
+          aria-controls="rsiDrawer"
+          title="RSI 自我进化面板"
+        >
+          <span>🧬</span>
+          <span id="rsiBtnVersion" class="rsi-btn-ver">v0</span>
+        </button>
+        <button
+          type="button"
+          id="configToggleBtn"
+          class="icon-btn"
+          aria-expanded="false"
+          aria-controls="configDrawer"
+          title="自定义 API 配置"
+        >
+          ⚙️
+        </button>
+      </div>
+
+      <!-- Collapsible RSI Self-Improvement Drawer -->
+      <section id="rsiDrawer" class="config-drawer rsi-drawer hidden" aria-label="RSI 自我进化面板">
+        <div class="config-header">
+          <span class="config-title">🧬 RSI 自我进化</span>
+          <div class="rsi-header-pills">
+            <span id="rsiVersionPill" class="key-pill">v0</span>
+            <span id="rsiSampleCountPill" class="key-pill">样本 0 条</span>
+          </div>
+        </div>
+
+        <div class="rsi-metrics-grid">
+          <div class="rsi-metric">
+            <span class="rsi-metric-label">累计采纳</span>
+            <span id="rsiMetricAdoptions" class="rsi-metric-val">0</span>
+          </div>
+          <div class="rsi-metric">
+            <span class="rsi-metric-label">零改直发率</span>
+            <span id="rsiMetricZeroEdit" class="rsi-metric-val">-</span>
+          </div>
+          <div class="rsi-metric">
+            <span class="rsi-metric-label">平均字数</span>
+            <span id="rsiMetricAvgLen" class="rsi-metric-val">-</span>
+          </div>
+          <div class="rsi-metric">
+            <span class="rsi-metric-label">😂 复读率</span>
+            <span id="rsiMetricEmojiRepeat" class="rsi-metric-val">-</span>
+          </div>
+        </div>
+
+        <div id="rsiDiagnosticsWrap" class="rsi-section hidden">
+          <div class="rsi-subhead">实时漂移诊断</div>
+          <ul id="rsiDiagnosticsList" class="rsi-bullet-list"></ul>
+        </div>
+
+        <details id="rsiLearnedWrap" class="rsi-details hidden">
+          <summary id="rsiLearnedSummary" class="rsi-summary">已习得动态规则 (0)</summary>
+          <ul id="rsiLearnedList" class="rsi-bullet-list rsi-learned-list"></ul>
+        </details>
+
+        <div class="rsi-actions">
+          <button type="button" id="rsiEvolveBtn" class="btn btn-primary-sm rsi-evolve-btn">
+            🧬 立即进化一轮
+          </button>
+          <button type="button" id="rsiRollbackBtn" class="btn btn-subtle" disabled>
+            ↩️ 回滚上一版
+          </button>
+        </div>
+
+        <div id="rsiRunsWrap" class="rsi-section hidden">
+          <div class="rsi-subhead">最近进化记录</div>
+          <ul id="rsiRunsList" class="rsi-runs-list"></ul>
+        </div>
+      </section>
+
+      <!-- Collapsible API Config Drawer -->
+      <section id="configDrawer" class="config-drawer hidden" aria-label="自定义 API 配置">
+        <div class="config-header">
+          <span class="config-title">自定义 OpenAI 兼容 API 配置</span>
+          <span id="apiKeyStatusPill" class="key-pill">未配置 Key</span>
+        </div>
+        <div class="config-grid">
+          <label class="field">
+            <span class="field-label">Base URL</span>
+            <input
+              type="url"
+              id="cfgBaseUrl"
+              class="text-input"
+              placeholder="https://api.openai.com/v1"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </label>
+          <label class="field">
+            <span class="field-label">Model</span>
+            <input
+              type="text"
+              id="cfgModel"
+              class="text-input"
+              placeholder="例如 gpt-4o-mini / claude-sonnet-4"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </label>
+          <label class="field">
+            <span class="field-label">API Key</span>
+            <input
+              type="password"
+              id="cfgApiKey"
+              class="text-input"
+              placeholder="sk-..."
+              autocomplete="off"
+            />
+          </label>
+        </div>
+        <div class="config-actions">
+          <button type="button" id="clearApiKeyBtn" class="btn btn-ghost-danger">清空 Key</button>
+          <div class="config-actions-right">
+            <span id="configSaveMsg" class="config-msg"></span>
+            <button type="button" id="saveConfigBtn" class="btn btn-primary-sm">保存配置</button>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <main class="main">
+      <!-- Captured Tweet Card -->
+      <section class="tweet-card" aria-label="原推内容">
+        <div class="tweet-card-head">
+          <div class="author-meta">
+            <span id="authorHandleBadge" class="author-handle">未选中推文</span>
+            <a id="tweetUrlLink" class="tweet-link hidden" href="#" target="_blank" rel="noopener noreferrer" title="打开原推">↗</a>
+          </div>
+          <button type="button" id="grabTweetBtn" class="btn btn-subtle">抓取当前页帖子</button>
+        </div>
+
+        <div id="contentMetaRow" class="content-meta-row hidden">
+          <span id="contentKindBadge" class="kind-badge hidden"></span>
+          <div id="truncatedHint" class="truncated-hint hidden">
+            ⚠️ 当前为时间线折叠/卡片预览，点进全文页再点「抓取当前页帖子」效果更准
+          </div>
+        </div>
+
+        <textarea
+          id="tweetTextInput"
+          class="tweet-textarea"
+          rows="4"
+          placeholder="在 X 帖子下方点击「✨ 助回」，或点右上角「抓取当前页帖子」/ 直接粘贴原推文字…"
+        ></textarea>
+
+        <!-- Optional Quoted Tweet / Thread Context Indicator -->
+        <details id="contextDetails" class="context-details hidden">
+          <summary id="contextSummary" class="context-summary">📎 已附带引用 / 上下文</summary>
+          <div class="context-body">
+            <div id="quotedBlock" class="context-item hidden">
+              <div class="context-item-label">引用推文 (Quoted)</div>
+              <div id="quotedTextPreview" class="context-item-text"></div>
+            </div>
+            <div id="threadBlock" class="context-item hidden">
+              <div class="context-item-label">前文上下文 (Thread)</div>
+              <div id="threadTextPreview" class="context-item-text"></div>
+            </div>
+            <button type="button" id="clearContextBtn" class="link-btn">清除附带上下文</button>
+          </div>
+        </details>
+
+        <div class="hint-row">
+          <input
+            type="text"
+            id="customHintInput"
+            class="text-input hint-input"
+            placeholder="额外指令（如：更幽默 / 顺带提我测过 / 短一点）"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="card-footer">
+          <label class="checkbox-label">
+            <input type="checkbox" id="includeMyPostsToggle" checked />
+            <span>关联我的历史实测帖</span>
+            <span id="myPostsCountHint" class="muted-inline"></span>
+          </label>
+          <button type="button" id="generateBtn" class="btn btn-primary">
+            ✨ 生成 4 条回复
+          </button>
+        </div>
+      </section>
+
+      <!-- Error Banner -->
+      <div id="errorBanner" class="banner banner-error hidden" role="alert">
+        <div class="banner-body">
+          <div id="errorTitle" class="banner-title">生成失败</div>
+          <div id="errorDesc" class="banner-desc"></div>
+        </div>
+        <button type="button" id="retryBtn" class="btn btn-subtle">重试</button>
+      </div>
+
+      <!-- Fallback Notice -->
+      <div id="fallbackBanner" class="banner banner-warn hidden" role="status">
+        <span id="fallbackText"></span>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <section id="loadingSection" class="loading-section hidden" aria-live="polite">
+        <div class="loading-header">
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="loadingLabel">正在分析帖子钩子并起草 4 条回复…</span>
+          <span id="loadingTimer" class="loading-timer">0.0s</span>
+        </div>
+        <div class="skeleton-block">
+          <div class="sk-line sk-w-95"></div>
+          <div class="sk-line sk-w-88"></div>
+          <div class="sk-line sk-w-62"></div>
+        </div>
+        <div class="skeleton-item">
+          <div class="sk-line sk-title sk-w-70"></div>
+          <div class="sk-quote">
+            <div class="sk-line sk-w-92"></div>
+            <div class="sk-line sk-w-78"></div>
+          </div>
+        </div>
+        <div class="skeleton-item">
+          <div class="sk-line sk-title sk-w-65"></div>
+          <div class="sk-quote">
+            <div class="sk-line sk-w-88"></div>
+            <div class="sk-line sk-w-60"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty Welcome State -->
+      <section id="emptyState" class="empty-state">
+        <div class="empty-title">准备就绪</div>
+        <p class="empty-desc">
+          在 X 时间线或帖子详情页点击推文下方的 <strong>✨ 助回</strong>，即可拆解互动钩子并生成 4 条不同角度的自然回复。
+        </p>
+        <p class="empty-tip">支持直接点选回复正文微调，再「填入回复框」由你本人核对发送。</p>
+      </section>
+
+      <!-- Results Section (Editorial Reading Rhythm) -->
+      <section id="resultsSection" class="results-section hidden" aria-label="生成的回复建议">
+        <div class="results-meta">
+          <span id="resultEngineMeta" class="meta-text"></span>
+          <button type="button" id="regenerateBtn" class="link-btn">↻ 换一批</button>
+        </div>
+
+        <p id="hookAnalysisEl" class="hook-analysis"></p>
+
+        <ol id="repliesList" class="replies-list"></ol>
+
+        <div id="matchedPostsWrap" class="matched-posts hidden">
+          <div class="matched-title">关联参考的本地实测帖</div>
+          <div id="matchedPostsChips" class="matched-chips"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="compliance-footer">
+      仅辅助起草与填入草稿框，绝不自动发帖或点赞；发送前请人工核对并手动点击 Reply。
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
