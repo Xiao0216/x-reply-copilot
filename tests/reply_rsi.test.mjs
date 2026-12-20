@@ -14,6 +14,7 @@ import {
   buildLiveRsiGuardrail,
   computeEditMetrics,
   curateUserSamples,
+  effectiveCharLen,
   evaluateRulebookHealth,
   getRsiStatus,
   parseManagedBlocks,
@@ -122,7 +123,7 @@ test('scoreRepliesBatch rewards clean diverse replies and flags AI smells & 😂
     { text: 'OpenAI 先发期货，Google 刚用顺手就停服，Claude 干一半讲安全伦理' },
     { text: '押 Google，硬件供应链稳，别冲首发就行' },
     { text: '半夜让它热牛奶，它先算完微波炉辐射风险劝我喝凉白开' },
-    { text: '断了 Pro 订阅会不会原地关机？' },
+    { text: '断了 Pro 订阅会不会直接罢工？' },
   ];
   const cleanScore = scoreRepliesBatch(cleanBatch, ['纯文字样本1', '纯文字样本2'], {
     tweetText: '假如 ai 御三家都出了人形机器人，你觉得谁的是最好的？',
@@ -142,6 +143,30 @@ test('scoreRepliesBatch rewards clean diverse replies and flags AI smells & 😂
   assert.ok(smellyScore.totalScore < 30);
   assert.ok(smellyScore.issues.some((i) => i.includes('破折号')));
   assert.ok(smellyScore.issues.some((i) => i.includes('😂')));
+});
+
+test('scoreRepliesBatch catches secondary AI clichés & uniform length while scoring English fairly', () => {
+  const secBatch = [
+    { text: '断线不回退本地太关键了，不然写一半 Claude 分分钟给你表演一个原地封号' },
+    { text: '300tok/s 加上额度几乎不动，当日常主力跑杂活确实香，高阶额度留着啃硬骨头' },
+    { text: '好在终于戒掉了祖传的蓝紫黑渐变，眼睛总算保住了，用起来确实省心' },
+    { text: '好奇问下，你平时给它配 Review 的时候一般是用 Neon 兜底还是跨厂直接上 Claude？' },
+  ];
+  const secRes = scoreRepliesBatch(secBatch, [], { tweetText: '测试 Gemini Helium 体验' });
+  assert.ok(secRes.totalScore < 65, `expected < 65, got ${secRes.totalScore}`);
+  assert.ok(secRes.issues.some((i) => i.includes('二次 AI')));
+  assert.ok(secRes.issues.some((i) => i.includes('采访式二选一')));
+  assert.ok(secRes.issues.some((i) => i.includes('极短秒回')));
+
+  const enBatch = [
+    { text: '45 seconds in a single run without the character melting into a new person is wild for a preview model.' },
+    { text: 'The villain design reads really clean, especially when the lighting shifts across fast camera cuts.' },
+    { text: "Pushing a preview build straight into a real show pipeline saves so much time if retries don't wreck credits." },
+    { text: 'Was that 45s clip one raw pass or stitched together?' },
+  ];
+  assert.ok(effectiveCharLen(enBatch[2].text) < 60);
+  const enRes = scoreRepliesBatch(enBatch, [], { tweetText: 'Kling 4.5 anime test 45s gen', contentKind: 'thread' });
+  assert.equal(enRes.totalScore, 100, `unexpected issues: ${enRes.issues.join('; ')}`);
 });
 
 test('computeEditMetrics & patchRulebookContent preserve core rules byte-for-byte', () => {
