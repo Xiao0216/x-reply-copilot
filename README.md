@@ -90,7 +90,7 @@ npm start
 - **实时防漂移**：例如实测中发现最近 12 条采纳回复有 **7/12（58%）** 复读了 `😂`，系统会自动注入动态降温提醒，并在精选样本池中强制把 `😂` 样本上限锁在 `≤ 2` 条。
 - **棘轮门禁（Ratchet Gate）**：点击插件右上角 `🧬 立即进化一轮`（或命令行运行 `npm run reply:rsi`），系统会用 5 题代表性基准测试集对比「原规则书 vs 候选规则书」，**只有综合分不退步且无回归才晋升**，否则自动拦截并保持原规则书不变。
 - **随时自定义人设与规则**：直接编辑 `rules/persona.md` 与 `rules/reply_humanizer_zh.md` 即可实时生效（无需重启服务）。
-- **🥊 持续去 AI 红蓝对抗（Adversarial De-AI RSI）**：采用跨模型盲审架构（`agy-helium` 生成 vs `agy-neon` 红队盲审，避免模型自判偏差）+ 跨帖 2–4 字中文口癖 n-gram 扫描 + 严格棘轮门禁，持续揪出并清零隐藏的二次/三次 AI 味；支持侧边栏一键跑一轮或通过 `npm run deai:schedule` 开启每日 22:30 静默自检（新增真实回复不足 5 条自动跳过）。
+- **命令行进阶（可选）**：内置离线/跨模型去 AI 对抗脚本 `npm run deai:rsi`，供进阶用户在终端自检跨帖口癖并自动进化规则槽（默认不打扰侧边栏日常体验）。
 
 ### 常用命令
 
@@ -101,10 +101,7 @@ npm run reply:status     # 查看当前 RSI 统计指标与漂移诊断
 npm run reply:eval       # 运行 5 题离线基准评测
 npm run reply:rsi        # 执行一轮带棘轮门禁的 RSI 自我进化
 npm run reply:rollback   # 一键回滚规则书至上一个备份快照
-npm run deai:status      # 查看去 AI 红蓝对抗历史评分与抓出的跨帖口癖
-npm run deai:rsi         # 运行 2 轮跨模型去 AI 红蓝对抗（Helium vs Neon）
-npm run deai:rollback    # 一键回滚去 AI 对抗规则快照
-npm run deai:schedule    # （可选）注册 macOS 每日 22:30 定时对抗（<5条新回复自动跳过）
+npm run deai:rsi         # （可选 CLI 进阶）跨模型盲审自检跨帖口癖并优化规则槽
 npm run install:macos    # 安装 macOS LaunchAgent 后台常驻服务
 ```
 

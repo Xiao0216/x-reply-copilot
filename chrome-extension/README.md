@@ -27,4 +27,3 @@
    - 顶栏默认 `自动优先（Helium / CLI）`：按 `agy-helium`（常驻预热约 7s）→ `agy-neon` → `claude-cli` → `codex-cli` → `custom-api` → `builtin` 自动切换
    - 点击右上角 `⚙️` 可接入 DeepSeek / OpenAI / Ollama 等任意 OpenAI 兼容 API（Key 仅保存在本地 `.gitignore` 目录）
    - 点击右上角 `🧬` 打开 RSI 自我进化面板：静默记录改写 Diff 与 `👍`/`👎` 偏好，一键进化规则书并支持一键回滚
-   - 内置 **「🥊 去 AI 红蓝对抗」**：跨模型红队盲审（Generator vs Critic）+ 跨帖口癖检测，持续消除隐藏二次/三次 AI 味，受棘轮门禁保护且支持随时回滚

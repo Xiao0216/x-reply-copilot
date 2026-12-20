@@ -427,43 +427,6 @@ body {
   line-height: 1.4;
 }
 
-.deai-rsi-box {
-  margin-top: 2px;
-  padding-top: 9px;
-  border-top: 1px dashed var(--border-strong);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.deai-tics-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.deai-tics-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.deai-tics-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.deai-tic-chip {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--amber-soft);
-  color: var(--amber);
-  white-space: nowrap;
-}
-
 /* ---------- Collapsible Config Drawer ---------- */
 
 .config-drawer {
